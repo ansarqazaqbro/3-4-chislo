@@ -1,66 +1,145 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Admin Polls — Система управления публичными опросами (Вариант №9)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Полнофункциональная система управления публичными опросами на **Laravel 12 + PHP 8.2+ + MySQL 8**, написанная полностью с нуля без готовых админ-панелей, генераторов CRUD и стартеров аутентификации.
 
-## About Laravel
+## Параметры варианта №9
+- **Короткие ссылки:** ровно 7 символов из алфавита `[A-Z]`, криптостойкая генерация (`random_int`), глобальная уникальность в таблице `short_link_codes` (включая удалённые ссылки), до 5 попыток при коллизии.
+- **Часовой пояс:** хранение всех дат/времени в БД строго в `UTC`, отображение и фильтрация дат в интерфейсе — `Asia/Aqtau` (`+05:00`).
+- **Порог подозрительного прохождения:** `3 секунды × количество вопросов` (время старта фиксируется на сервере при выдаче формы в одноразовом токене сессии).
+- **Дополнительная функция (I):** импорт опроса из JSON-файла в статусе `draft` с полной валидацией структуры, точными путями ошибок (например, `questions.2.options.1.text`) и атомарным сохранением в одной транзакции БД.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Требования и установка
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.2+ (расширения `pdo_mysql`, `mbstring`, `openssl`, `intl`, `fileinfo`, `json`)
+- Composer 2+
+- MySQL 8.0+
 
-## Learning Laravel
+### Пошаговый запуск
+1. Скопируйте файл конфигурации окружения и сгенерируйте ключ приложения:
+   ```bash
+   cp .env.example .env
+   composer install
+   php artisan key:generate
+   ```
+2. Создайте базы данных в MySQL 8 (основную и тестовую):
+   ```sql
+   CREATE DATABASE admin_polls CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+   CREATE DATABASE admin_polls_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+   ```
+3. Проверьте параметры подключения в `.env` (`DB_DATABASE=admin_polls`, `DB_USERNAME=root`, `DB_PASSWORD=...`, `APP_TIMEZONE=UTC`, `POLLS_DISPLAY_TIMEZONE=Asia/Aqtau`).
+4. Выполните миграции и сидинг начальных данных (из `media/categories.json`, `media/polls.json` и демо-данных):
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+   *(Альтернативно можно развернуть готовый дамп `mysql -u root admin_polls < db-dump.sql`.)*
+5. Запустите локальный сервер:
+   ```bash
+   php artisan serve
+   ```
+   Панель администратора доступна по адресу `http://127.0.0.1:8000/admin/login`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Учётные записи после сидинга
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Роль | Логин | Пароль | Права |
+|---|---|---|---|
+| Администратор (`admin`) | `admin` | `toor` | Полный доступ: категории, опросы, импорт JSON, короткие ссылки, исключение ответов, API-токены |
+| Аналитик (`analyst`) | `analyst` | `an@lyst-2026` | Только просмотр опросов, удалённых опросов, ответов, статистики, журнала действий и экспорт CSV (`403` на любые изменения и API-токены) |
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Полезные команды и тестирование
 
-### Premium Partners
+### Генерация тестовых прохождений
+```bash
+php artisan polls:fake-responses {poll_id} {count}
+# Пример:
+php artisan polls:fake-responses 1 100
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+### Запуск автотестов (на MySQL БД `admin_polls_test`)
+```bash
+php artisan test
+```
 
-## Contributing
+### Bruno-коллекция
+В папке [`bruno/`](bruno) находится готовая коллекция запросов (`API Stats`, `Public Polls`, `Admin Auth`) и окружение `local` с преднастроенными `baseUrl`, демо-токеном (`ap_demo_local_admin_polls_token_2026`) и активным кодом опроса. Откройте папку `bruno/` в приложении Bruno и выберите окружение `local`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## Формат JSON-файла для импорта опроса (`/admin/polls/import`)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Загрузка файла создаёт новый опрос в статусе **`draft`** в рамках одной транзакции БД. При любой ошибке валидации данные в БД не записываются, а пользователь получает список ошибок с точными путями полей (например, `questions.2.options.1.text`).
 
-## Security Vulnerabilities
+Готовый валидный пример для тестирования: [`media/sample_import_poll.json`](media/sample_import_poll.json).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Корневые поля объекта
 
-## License
+| Поле | Тип | Обязательно | Правила |
+|---|---|---|---|
+| `title` | `string` | Да | 3–255 символов (пробелы по краям обрезаются) |
+| `description` | `string \| null` | Нет | До 2000 символов |
+| `category` или `category_id` | `string` / `int` | Да | Название существующей категории (без учёта регистра и крайних пробелов) или её `id` |
+| `starts_at` | `string \| null` | Нет | Дата/время (ISO-8601 с зоной, например `2026-12-10T09:00:00+05:00`, или локальное время в `Asia/Aqtau`) |
+| `ends_at` | `string \| null` | Нет | Дата/время окончания; если заданы обе даты, должно выполняться `ends_at > starts_at` |
+| `questions` | `array` | Да | Непустой массив объектов вопросов (минимум 1 вопрос) |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Поля объекта вопроса (`questions[i]`)
+
+| Поле | Тип | Обязательно | Правила |
+|---|---|---|---|
+| `type` | `string` | Да | Одно из: `single`, `multiple`, `scale`, `text` |
+| `text` | `string` | Да | 1–500 символов |
+| `required` | `boolean` | Нет | По умолчанию `true` |
+| `options` | `array` | Для `single`, `multiple` | От 2 до 6 объектов вида `{"text": "..."}`. Текст до 128 символов, уникален в пределах вопроса без учёта регистра. Запрещён для `scale` и `text`. |
+| `min_choices` | `int` | Для `multiple` | Целое число, `1 <= min_choices <= max_choices <= count(options)` |
+| `max_choices` | `int` | Для `multiple` | Целое число, `min_choices <= max_choices <= count(options)` |
+| `scale_max` | `int` | Для `scale` | Строго `5` или `10` |
+
+### Пример валидного JSON
+```json
+{
+  "title": "Оценка качества онлайн-обучения",
+  "description": "Краткий опрос слушателей курса.",
+  "category": "Образование",
+  "starts_at": "2026-12-10T09:00:00+05:00",
+  "ends_at": "2027-03-01T23:59:00+05:00",
+  "questions": [
+    {
+      "type": "single",
+      "text": "Насколько удобна учебная платформа?",
+      "required": true,
+      "options": [
+        { "text": "Очень удобна" },
+        { "text": "Скорее удобна" }
+      ]
+    },
+    {
+      "type": "scale",
+      "text": "Оцените качество видеолекций",
+      "required": true,
+      "scale_max": 5
+    },
+    {
+      "type": "multiple",
+      "text": "Какие форматы материалов вы используете?",
+      "required": true,
+      "min_choices": 1,
+      "max_choices": 2,
+      "options": [
+        { "text": "Видеозаписи" },
+        { "text": "Конспекты" },
+        { "text": "Тесты" }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Ваши предложения",
+      "required": false
+    }
+  ]
+}
+```

@@ -301,8 +301,9 @@ class SubmissionService
                         ];
                     }
                 } elseif ($question->type === Question::TYPE_MULTIPLE) {
-                    foreach ((array) $value as $optionId) {
-                        $option = $optionsById->get((int) $optionId);
+                    $optionIds = array_unique(array_map('intval', (array) $value));
+                    foreach ($optionIds as $optionId) {
+                        $option = $optionsById->get($optionId);
                         if ($option) {
                             $answerRows[] = [
                                 'response_id' => $createdResponse->id,

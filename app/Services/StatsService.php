@@ -25,8 +25,8 @@ class StatsService
             ]),
         ]);
 
-        $shortLinkId = isset($filters['short_link_id']) && $filters['short_link_id'] !== ''
-            ? (int) $filters['short_link_id']
+        $shortLinkFilter = isset($filters['short_link_id']) && $filters['short_link_id'] !== ''
+            ? (string) $filters['short_link_id']
             : null;
         $dateFromUtc = TimezoneHelper::parseDateBoundaryToUtc($filters['date_from'] ?? null, false);
         $dateToUtc = TimezoneHelper::parseDateBoundaryToUtc($filters['date_to'] ?? null, true);
@@ -34,18 +34,19 @@ class StatsService
         $responsesCount = DB::table('responses')
             ->where('poll_id', $poll->id)
             ->where('is_excluded', false)
-            ->when($shortLinkId !== null, fn (Builder $q) => $q->where('short_link_id', $shortLinkId))
+            ->when($shortLinkFilter === 'deleted', fn (Builder $q) => $q->whereNull('short_link_id'))
+            ->when($shortLinkFilter !== null && $shortLinkFilter !== 'deleted', fn (Builder $q) => $q->where('short_link_id', (int) $shortLinkFilter))
             ->when($dateFromUtc !== null, fn (Builder $q) => $q->where('submitted_at', '>=', $dateFromUtc->format('Y-m-d H:i:s')))
             ->when($dateToUtc !== null, fn (Builder $q) => $q->where('submitted_at', '<=', $dateToUtc->format('Y-m-d H:i:s')))
             ->count();
 
-        $answeredByQuestion = $this->baseAnswerJoin($poll->id, $shortLinkId, $dateFromUtc, $dateToUtc)
+        $answeredByQuestion = $this->baseAnswerJoin($poll->id, $shortLinkFilter, $dateFromUtc, $dateToUtc)
             ->groupBy('ra.question_id')
             ->selectRaw('ra.question_id, COUNT(DISTINCT ra.response_id) as answered_count')
             ->pluck('answered_count', 'question_id')
             ->all();
 
-        $optionCountsRaw = $this->baseAnswerJoin($poll->id, $shortLinkId, $dateFromUtc, $dateToUtc)
+        $optionCountsRaw = $this->baseAnswerJoin($poll->id, $shortLinkFilter, $dateFromUtc, $dateToUtc)
             ->whereNotNull('ra.question_option_id')
             ->groupBy('ra.question_id', 'ra.question_option_id')
             ->selectRaw('ra.question_id, ra.question_option_id, COUNT(*) as cnt')
@@ -56,7 +57,7 @@ class StatsService
             $optionCounts[(int) $row->question_id][(int) $row->question_option_id] = (int) $row->cnt;
         }
 
-        $scaleDistRaw = $this->baseAnswerJoin($poll->id, $shortLinkId, $dateFromUtc, $dateToUtc)
+        $scaleDistRaw = $this->baseAnswerJoin($poll->id, $shortLinkFilter, $dateFromUtc, $dateToUtc)
             ->whereNotNull('ra.scale_value')
             ->groupBy('ra.question_id', 'ra.scale_value')
             ->selectRaw('ra.question_id, ra.scale_value, COUNT(*) as cnt')
@@ -67,15 +68,15 @@ class StatsService
             $scaleDistributions[(int) $row->question_id][(int) $row->scale_value] = (int) $row->cnt;
         }
 
-        $scaleAverages = $this->baseAnswerJoin($poll->id, $shortLinkId, $dateFromUtc, $dateToUtc)
+        $scaleAverages = $this->baseAnswerJoin($poll->id, $shortLinkFilter, $dateFromUtc, $dateToUtc)
             ->whereNotNull('ra.scale_value')
             ->groupBy('ra.question_id')
             ->selectRaw('ra.question_id, ROUND(AVG(ra.scale_value), 2) as avg_val')
             ->pluck('avg_val', 'question_id')
             ->all();
 
-        $scaleMedians = $this->queryScaleMedians($poll->id, $shortLinkId, $dateFromUtc, $dateToUtc);
-        $latestTexts = $this->queryLatestTextAnswers($poll->id, $shortLinkId, $dateFromUtc, $dateToUtc);
+        $scaleMedians = $this->queryScaleMedians($poll->id, $shortLinkFilter, $dateFromUtc, $dateToUtc);
+        $latestTexts = $this->queryLatestTextAnswers($poll->id, $shortLinkFilter, $dateFromUtc, $dateToUtc);
 
         $questionStats = [];
         foreach ($poll->questions as $question) {
@@ -245,13 +246,14 @@ class StatsService
         ];
     }
 
-    private function baseAnswerJoin(int $pollId, ?int $shortLinkId, ?Carbon $dateFromUtc, ?Carbon $dateToUtc): Builder
+    private function baseAnswerJoin(int $pollId, ?string $shortLinkFilter, ?Carbon $dateFromUtc, ?Carbon $dateToUtc): Builder
     {
         return DB::table('response_answers as ra')
             ->join('responses as r', 'r.id', '=', 'ra.response_id')
             ->where('r.poll_id', $pollId)
             ->where('r.is_excluded', false)
-            ->when($shortLinkId !== null, fn (Builder $q) => $q->where('r.short_link_id', $shortLinkId))
+            ->when($shortLinkFilter === 'deleted', fn (Builder $q) => $q->whereNull('r.short_link_id'))
+            ->when($shortLinkFilter !== null && $shortLinkFilter !== 'deleted', fn (Builder $q) => $q->where('r.short_link_id', (int) $shortLinkFilter))
             ->when($dateFromUtc !== null, fn (Builder $q) => $q->where('r.submitted_at', '>=', $dateFromUtc->format('Y-m-d H:i:s')))
             ->when($dateToUtc !== null, fn (Builder $q) => $q->where('r.submitted_at', '<=', $dateToUtc->format('Y-m-d H:i:s')));
     }
@@ -259,9 +261,9 @@ class StatsService
     /**
      * @return array<int, float|int>
      */
-    private function queryScaleMedians(int $pollId, ?int $shortLinkId, ?Carbon $dateFromUtc, ?Carbon $dateToUtc): array
+    private function queryScaleMedians(int $pollId, ?string $shortLinkFilter, ?Carbon $dateFromUtc, ?Carbon $dateToUtc): array
     {
-        [$whereSql, $bindings] = $this->buildRawResponseFilterSql($pollId, $shortLinkId, $dateFromUtc, $dateToUtc);
+        [$whereSql, $bindings] = $this->buildRawResponseFilterSql($pollId, $shortLinkFilter, $dateFromUtc, $dateToUtc);
 
         $sql = "
             SELECT question_id, ROUND(AVG(scale_value), 2) AS median_val
@@ -290,9 +292,9 @@ class StatsService
     /**
      * @return array<int, list<array{text: string, submitted_at_display: string}>>
      */
-    private function queryLatestTextAnswers(int $pollId, ?int $shortLinkId, ?Carbon $dateFromUtc, ?Carbon $dateToUtc): array
+    private function queryLatestTextAnswers(int $pollId, ?string $shortLinkFilter, ?Carbon $dateFromUtc, ?Carbon $dateToUtc): array
     {
-        [$whereSql, $bindings] = $this->buildRawResponseFilterSql($pollId, $shortLinkId, $dateFromUtc, $dateToUtc);
+        [$whereSql, $bindings] = $this->buildRawResponseFilterSql($pollId, $shortLinkFilter, $dateFromUtc, $dateToUtc);
 
         $sql = "
             SELECT question_id, text_value, submitted_at
@@ -325,14 +327,16 @@ class StatsService
     /**
      * @return array{0: string, 1: list<mixed>}
      */
-    private function buildRawResponseFilterSql(int $pollId, ?int $shortLinkId, ?Carbon $dateFromUtc, ?Carbon $dateToUtc): array
+    private function buildRawResponseFilterSql(int $pollId, ?string $shortLinkFilter, ?Carbon $dateFromUtc, ?Carbon $dateToUtc): array
     {
         $clauses = ['r.poll_id = ?', 'r.is_excluded = 0'];
         $bindings = [$pollId];
 
-        if ($shortLinkId !== null) {
+        if ($shortLinkFilter === 'deleted') {
+            $clauses[] = 'r.short_link_id IS NULL';
+        } elseif ($shortLinkFilter !== null) {
             $clauses[] = 'r.short_link_id = ?';
-            $bindings[] = $shortLinkId;
+            $bindings[] = (int) $shortLinkFilter;
         }
 
         if ($dateFromUtc !== null) {

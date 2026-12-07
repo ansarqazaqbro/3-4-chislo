@@ -18,14 +18,14 @@ class CsvExportService
         $questions = $poll->questions()->orderBy('position')->get(['id', 'position']);
         $filename = sprintf('poll_%d_responses_%s.csv', $poll->id, now(TimezoneHelper::displayTimezone())->format('Ymd_His'));
 
-        $shortLinkId = isset($filters['short_link_id']) && $filters['short_link_id'] !== ''
-            ? (int) $filters['short_link_id']
+        $shortLinkFilter = isset($filters['short_link_id']) && $filters['short_link_id'] !== ''
+            ? (string) $filters['short_link_id']
             : null;
         $dateFromUtc = TimezoneHelper::parseDateBoundaryToUtc($filters['date_from'] ?? null, false);
         $dateToUtc = TimezoneHelper::parseDateBoundaryToUtc($filters['date_to'] ?? null, true);
         $onlySuspicious = ! empty($filters['only_suspicious']);
 
-        return response()->streamDownload(function () use ($poll, $questions, $shortLinkId, $dateFromUtc, $dateToUtc, $onlySuspicious): void {
+        return response()->streamDownload(function () use ($poll, $questions, $shortLinkFilter, $dateFromUtc, $dateToUtc, $onlySuspicious): void {
             DB::connection()->disableQueryLog();
 
             $handle = fopen('php://output', 'w');
@@ -61,7 +61,8 @@ class CsvExportService
                     ->leftJoin('short_links as sl', 'sl.id', '=', 'r.short_link_id')
                     ->where('r.poll_id', $poll->id)
                     ->where('r.id', '>', $lastId)
-                    ->when($shortLinkId !== null, fn (Builder $q) => $q->where('r.short_link_id', $shortLinkId))
+                    ->when($shortLinkFilter === 'deleted', fn (Builder $q) => $q->whereNull('r.short_link_id'))
+                    ->when($shortLinkFilter !== null && $shortLinkFilter !== 'deleted', fn (Builder $q) => $q->where('r.short_link_id', (int) $shortLinkFilter))
                     ->when($dateFromUtc !== null, fn (Builder $q) => $q->where('r.submitted_at', '>=', $dateFromUtc->format('Y-m-d H:i:s')))
                     ->when($dateToUtc !== null, fn (Builder $q) => $q->where('r.submitted_at', '<=', $dateToUtc->format('Y-m-d H:i:s')))
                     ->when($onlySuspicious, fn (Builder $q) => $q->where('r.is_suspicious', true))

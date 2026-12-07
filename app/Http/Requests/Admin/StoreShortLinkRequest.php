@@ -31,6 +31,10 @@ class StoreShortLinkRequest extends FormRequest
             $this->merge(['name' => trim($this->input('name'))]);
         }
 
+        if ($this->has('limit') && ! $this->has('response_limit')) {
+            $this->merge(['response_limit' => $this->input('limit')]);
+        }
+
         if ($this->input('response_limit') === '') {
             $this->merge(['response_limit' => null]);
         }

@@ -1,0 +1,22 @@
+meta {
+  name: 02 - Submit Poll Answers (POST code)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/{{pollCode}}
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  _token: {{publicCsrfToken}}
+  _form_token: {{publicFormToken}}
+  answers[1]: 9
+  answers[2]: 2
+  answers[3][]: 5
+  answers[3][]: 6
+  answers[4]: 12
+  answers[5]: Отличный курс!
+}

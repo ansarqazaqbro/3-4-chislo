@@ -1,0 +1,21 @@
+meta {
+  name: 01 - Get Login Page
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/admin/login
+  body: none
+  auth: none
+}
+
+script:post-response {
+  const html = typeof res.body === 'string' ? res.body : '';
+  const csrfMatch = html.match(/name="_token"\s+value="([^"]+)"/);
+  if (csrfMatch) bru.setVar('adminCsrfToken', csrfMatch[1]);
+}
+
+assert {
+  res.status: eq 200
+}

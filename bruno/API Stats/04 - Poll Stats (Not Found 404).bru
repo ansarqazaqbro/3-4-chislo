@@ -1,0 +1,19 @@
+meta {
+  name: 04 - Poll Stats (Not Found 404)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/polls/{{missingPollId}}/stats
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{apiToken}}
+}
+
+assert {
+  res.status: eq 404
+}

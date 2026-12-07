@@ -1,0 +1,15 @@
+meta {
+  name: 03 - Admin Logout
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/admin/logout
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  _token: {{adminCsrfToken}}
+}

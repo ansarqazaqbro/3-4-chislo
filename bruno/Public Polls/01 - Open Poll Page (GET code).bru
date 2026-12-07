@@ -1,0 +1,23 @@
+meta {
+  name: 01 - Open Poll Page (GET code)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/{{pollCode}}
+  body: none
+  auth: none
+}
+
+script:post-response {
+  const html = typeof res.body === 'string' ? res.body : '';
+  const csrfMatch = html.match(/name="_token"\s+value="([^"]+)"/);
+  const formTokenMatch = html.match(/name="_form_token"\s+value="([^"]+)"/);
+  if (csrfMatch) bru.setVar('publicCsrfToken', csrfMatch[1]);
+  if (formTokenMatch) bru.setVar('publicFormToken', formTokenMatch[1]);
+}
+
+assert {
+  res.status: eq 200
+}

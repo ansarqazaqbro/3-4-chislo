@@ -1,0 +1,21 @@
+meta {
+  name: 01 - Poll Stats (Valid Token)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/polls/{{pollId}}/stats
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{apiToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.poll.id: eq 1
+  res.body.questions: isArray
+}

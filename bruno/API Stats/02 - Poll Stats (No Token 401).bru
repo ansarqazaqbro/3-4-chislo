@@ -1,0 +1,15 @@
+meta {
+  name: 02 - Poll Stats (No Token 401)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/polls/{{pollId}}/stats
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 401
+}

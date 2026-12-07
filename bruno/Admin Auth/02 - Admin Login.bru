@@ -1,0 +1,17 @@
+meta {
+  name: 02 - Admin Login
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/admin/login
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  _token: {{adminCsrfToken}}
+  login: {{adminLogin}}
+  password: {{adminPassword}}
+}

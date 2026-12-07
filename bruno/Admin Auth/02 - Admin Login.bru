@@ -15,3 +15,9 @@ body:form-urlencoded {
   login: {{adminLogin}}
   password: {{adminPassword}}
 }
+
+script:post-response {
+  const html = typeof res.body === 'string' ? res.body : '';
+  const csrfMatch = html.match(/name="_token"\s+value="([^"]+)"/);
+  if (csrfMatch) bru.setVar('adminCsrfToken', csrfMatch[1]);
+}

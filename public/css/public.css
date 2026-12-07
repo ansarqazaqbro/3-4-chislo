@@ -1,0 +1,134 @@
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    color: #1f2937;
+    background-color: #f4f5f7;
+}
+
+.public-container {
+    max-width: 720px;
+    margin: 32px auto;
+    padding: 0 16px 48px;
+}
+
+.poll-card {
+    background-color: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 24px;
+}
+
+.poll-title {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.poll-description {
+    margin: 0 0 20px;
+    color: #4b5563;
+}
+
+.question-block {
+    padding: 16px 0;
+    border-top: 1px solid #e5e7eb;
+}
+
+.question-title {
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #111827;
+}
+
+.required-mark {
+    color: #b91c1c;
+}
+
+.choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.choice-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.choice-item:hover {
+    background-color: #f9fafb;
+}
+
+.scale-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.scale-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.text-input {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+}
+
+.btn-submit {
+    margin-top: 18px;
+    padding: 10px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #1d4ed8;
+    border: 1px solid #1d4ed8;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-submit:hover {
+    background-color: #1e40af;
+}
+
+.alert-error {
+    padding: 12px 16px;
+    border-radius: 6px;
+    border: 1px solid #fecaca;
+    background-color: #fef2f2;
+    color: #991b1b;
+    margin-bottom: 16px;
+}
+
+.field-error {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #b91c1c;
+}
+
+.hint {
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 8px;
+}

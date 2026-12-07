@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\PollStatsApiController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::middleware(['api.token', 'throttle:api-stats'])->group(function (): void {
+    Route::get('/polls/{poll}/stats', [PollStatsApiController::class, 'show'])->name('api.polls.stats');
+});

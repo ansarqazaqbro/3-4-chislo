@@ -1,0 +1,256 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1660" height="1180" viewBox="0 0 1660 1180">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font-family: "Segoe UI", Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; fill: #475569; }
+      .tbl { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 6; }
+      .hdr { fill: #1e293b; }
+      .hdr-text { font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #ffffff; }
+      .col { font-family: Consolas, "Courier New", monospace; font-size: 12px; fill: #1e293b; }
+      .pk { fill: #b45309; font-weight: 700; }
+      .fk { fill: #1d4ed8; font-weight: 700; }
+      .uk { fill: #047857; font-weight: 700; }
+      .type { fill: #64748b; }
+      .edge { fill: none; stroke: #475569; stroke-width: 1.6; }
+      .edge-restrict { stroke: #b91c1c; }
+      .edge-setnull { stroke: #0369a1; stroke-dasharray: 5 3; }
+      .edge-label { font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #0f172a; }
+      .label-bg { fill: #f8fafc; opacity: 0.92; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-restrict" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c" />
+    </marker>
+    <marker id="arrow-setnull" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0369a1" />
+    </marker>
+  </defs>
+
+  <rect width="1660" height="1180" class="bg" />
+  <text x="40" y="42" class="title">Admin Polls (Вариант №9) — Схема базы данных (MySQL 8, UTC)</text>
+  <text x="40" y="64" class="subtitle">Сплошная линия: ON DELETE CASCADE | Красная линия: ON DELETE RESTRICT | Пунктир: ON DELETE SET NULL</text>
+
+  <!-- 1. users (x=40, y=95, w=320, h=200) -->
+  <g transform="translate(40, 95)">
+    <rect width="320" height="200" class="tbl" />
+    <rect width="320" height="32" rx="6" class="hdr" />
+    <text x="14" y="21" class="hdr-text">users</text>
+    <text x="14" y="54" class="col"><tspan class="pk">PK</tspan> id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="74" class="col"><tspan class="uk">UK</tspan> login <tspan class="type">VARCHAR(64)</tspan></text>
+    <text x="14" y="94" class="col">   name <tspan class="type">VARCHAR(128)</tspan></text>
+    <text x="14" y="114" class="col">   password <tspan class="type">VARCHAR(255)</tspan></text>
+    <text x="14" y="134" class="col">   role <tspan class="type">ENUM('admin','analyst')</tspan></text>
+    <text x="14" y="154" class="col">   remember_token <tspan class="type">VARCHAR(100)</tspan></text>
+    <text x="14" y="174" class="col">   created_at, updated_at <tspan class="type">TIMESTAMP</tspan></text>
+  </g>
+
+  <!-- 2. categories (x=40, y=355, w=320, h=140) -->
+  <g transform="translate(40, 355)">
+    <rect width="320" height="140" class="tbl" />
+    <rect width="320" height="32" rx="6" class="hdr" />
+    <text x="14" y="21" class="hdr-text">categories</text>
+    <text x="14" y="54" class="col"><tspan class="pk">PK</tspan> id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="74" class="col">   title <tspan class="type">VARCHAR(255)</tspan></text>
+    <text x="14" y="94" class="col"><tspan class="uk">UK</tspan> normalized_title <tspan class="type">VARCHAR(255)</tspan></text>
+    <text x="14" y="114" class="col">   created_at, updated_at <tspan class="type">TIMESTAMP</tspan></text>
+  </g>
+
+  <!-- 3. api_tokens (x=40, y=555, w=320, h=180) -->
+  <g transform="translate(40, 555)">
+    <rect width="320" height="180" class="tbl" />
+    <rect width="320" height="32" rx="6" class="hdr" />
+    <text x="14" y="21" class="hdr-text">api_tokens</text>
+    <text x="14" y="54" class="col"><tspan class="pk">PK</tspan> id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="74" class="col"><tspan class="fk">FK</tspan> user_id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="94" class="col">   name <tspan class="type">VARCHAR(100)</tspan></text>
+    <text x="14" y="114" class="col"><tspan class="uk">UK</tspan> token_hash <tspan class="type">CHAR(64)</tspan></text>
+    <text x="14" y="134" class="col">   last_used_at, revoked_at <tspan class="type">TIMESTAMP</tspan></text>
+    <text x="14" y="154" class="col">   created_at, updated_at <tspan class="type">TIMESTAMP</tspan></text>
+  </g>
+
+  <!-- 4. audit_logs (x=40, y=795, w=320, h=220) -->
+  <g transform="translate(40, 795)">
+    <rect width="320" height="220" class="tbl" />
+    <rect width="320" height="32" rx="6" class="hdr" />
+    <text x="14" y="21" class="hdr-text">audit_logs</text>
+    <text x="14" y="54" class="col"><tspan class="pk">PK</tspan> id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="74" class="col"><tspan class="fk">FK</tspan> user_id <tspan class="type">BIGINT NULL</tspan></text>
+    <text x="14" y="94" class="col">   action <tspan class="type">VARCHAR(64)</tspan></text>
+    <text x="14" y="114" class="col">   entity_type <tspan class="type">VARCHAR(64)</tspan></text>
+    <text x="14" y="134" class="col">   entity_id <tspan class="type">BIGINT UNSIGNED NULL</tspan></text>
+    <text x="14" y="154" class="col">   old_values, new_values <tspan class="type">JSON NULL</tspan></text>
+    <text x="14" y="174" class="col">   ip_address <tspan class="type">VARCHAR(45) NULL</tspan></text>
+    <text x="14" y="194" class="col">   created_at <tspan class="type">TIMESTAMP</tspan></text>
+  </g>
+
+  <!-- 5. polls (x=470, y=155, w=350, h=240) -->
+  <g transform="translate(470, 155)">
+    <rect width="350" height="240" class="tbl" />
+    <rect width="350" height="32" rx="6" class="hdr" />
+    <text x="14" y="21" class="hdr-text">polls</text>
+    <text x="14" y="54" class="col"><tspan class="pk">PK</tspan> id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="74" class="col"><tspan class="fk">FK</tspan> category_id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="94" class="col"><tspan class="fk">FK</tspan> created_by <tspan class="type">BIGINT NULL</tspan></text>
+    <text x="14" y="114" class="col">   title <tspan class="type">VARCHAR(255)</tspan></text>
+    <text x="14" y="134" class="col">   description <tspan class="type">TEXT NULL</tspan></text>
+    <text x="14" y="154" class="col">   status <tspan class="type">ENUM('draft','published','closed')</tspan></text>
+    <text x="14" y="174" class="col">   starts_at, ends_at <tspan class="type">DATETIME NULL</tspan></text>
+    <text x="14" y="194" class="col">   deleted_at <tspan class="type">TIMESTAMP NULL</tspan></text>
+    <text x="14" y="214" class="col">   created_at, updated_at <tspan class="type">TIMESTAMP</tspan></text>
+  </g>
+
+  <!-- 6. questions (x=930, y=95, w=340, h=240) -->
+  <g transform="translate(930, 95)">
+    <rect width="340" height="240" class="tbl" />
+    <rect width="340" height="32" rx="6" class="hdr" />
+    <text x="14" y="21" class="hdr-text">questions</text>
+    <text x="14" y="54" class="col"><tspan class="pk">PK</tspan> id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="74" class="col"><tspan class="fk">FK</tspan> poll_id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="94" class="col">   position <tspan class="type">SMALLINT UNSIGNED</tspan></text>
+    <text x="14" y="114" class="col">   type <tspan class="type">ENUM('single','multiple','scale','text')</tspan></text>
+    <text x="14" y="134" class="col">   text <tspan class="type">VARCHAR(500)</tspan></text>
+    <text x="14" y="154" class="col">   is_required <tspan class="type">TINYINT(1)</tspan></text>
+    <text x="14" y="174" class="col">   min_choices, max_choices <tspan class="type">TINYINT NULL</tspan></text>
+    <text x="14" y="194" class="col">   scale_max <tspan class="type">TINYINT UNSIGNED NULL</tspan></text>
+    <text x="14" y="214" class="col">   created_at, updated_at <tspan class="type">TIMESTAMP</tspan></text>
+  </g>
+
+  <!-- 7. question_options (x=1330, y=135, w=290, h=145) -->
+  <g transform="translate(1330, 135)">
+    <rect width="290" height="145" class="tbl" />
+    <rect width="290" height="32" rx="6" class="hdr" />
+    <text x="14" y="21" class="hdr-text">question_options</text>
+    <text x="14" y="54" class="col"><tspan class="pk">PK</tspan> id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="74" class="col"><tspan class="fk">FK</tspan> question_id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="94" class="col">   position <tspan class="type">SMALLINT UNSIGNED</tspan></text>
+    <text x="14" y="114" class="col">   text <tspan class="type">VARCHAR(128)</tspan></text>
+    <text x="14" y="134" class="col">   created_at, updated_at <tspan class="type">TIMESTAMP</tspan></text>
+  </g>
+
+  <!-- 8. short_link_codes (x=470, y=485, w=350, h=140) -->
+  <g transform="translate(470, 485)">
+    <rect width="350" height="140" class="tbl" />
+    <rect width="350" height="32" rx="6" class="hdr" />
+    <text x="14" y="21" class="hdr-text">short_link_codes</text>
+    <text x="14" y="54" class="col"><tspan class="pk">PK</tspan> code <tspan class="type">CHAR(7) ascii_bin</tspan></text>
+    <text x="14" y="74" class="col"><tspan class="fk">FK</tspan> poll_id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="94" class="col">   deleted_at <tspan class="type">TIMESTAMP NULL</tspan></text>
+    <text x="14" y="114" class="col">   created_at <tspan class="type">TIMESTAMP</tspan></text>
+  </g>
+
+  <!-- 9. short_links (x=470, y=700, w=350, h=240) -->
+  <g transform="translate(470, 700)">
+    <rect width="350" height="240" class="tbl" />
+    <rect width="350" height="32" rx="6" class="hdr" />
+    <text x="14" y="21" class="hdr-text">short_links</text>
+    <text x="14" y="54" class="col"><tspan class="pk">PK</tspan> id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="74" class="col"><tspan class="fk">FK</tspan> poll_id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="94" class="col"><tspan class="uk">UK</tspan> <tspan class="fk">FK</tspan> code <tspan class="type">CHAR(7) ascii_bin</tspan></text>
+    <text x="14" y="114" class="col">   name <tspan class="type">VARCHAR(64)</tspan></text>
+    <text x="14" y="134" class="col">   response_limit <tspan class="type">INT UNSIGNED NULL</tspan></text>
+    <text x="14" y="154" class="col">   expires_at <tspan class="type">DATETIME NULL</tspan></text>
+    <text x="14" y="174" class="col">   is_active <tspan class="type">TINYINT(1)</tspan></text>
+    <text x="14" y="194" class="col">   visits_count, responses_count <tspan class="type">INT</tspan></text>
+    <text x="14" y="214" class="col">   created_at, updated_at <tspan class="type">TIMESTAMP</tspan></text>
+  </g>
+
+  <!-- 10. responses (x=930, y=475, w=340, h=290) -->
+  <g transform="translate(930, 475)">
+    <rect width="340" height="290" class="tbl" />
+    <rect width="340" height="32" rx="6" class="hdr" />
+    <text x="14" y="21" class="hdr-text">responses</text>
+    <text x="14" y="54" class="col"><tspan class="pk">PK</tspan> id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="74" class="col"><tspan class="fk">FK</tspan> poll_id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="94" class="col"><tspan class="fk">FK</tspan> short_link_id <tspan class="type">BIGINT NULL</tspan></text>
+    <text x="14" y="114" class="col">   short_link_code <tspan class="type">CHAR(7) NULL</tspan></text>
+    <text x="14" y="134" class="col">   short_link_name <tspan class="type">VARCHAR(64) NULL</tspan></text>
+    <text x="14" y="154" class="col">   ip_address <tspan class="type">VARCHAR(45)</tspan></text>
+    <text x="14" y="174" class="col">   user_agent <tspan class="type">VARCHAR(512) NULL</tspan></text>
+    <text x="14" y="194" class="col">   started_at, submitted_at <tspan class="type">DATETIME</tspan></text>
+    <text x="14" y="214" class="col">   duration_seconds <tspan class="type">INT UNSIGNED</tspan></text>
+    <text x="14" y="234" class="col">   is_suspicious, is_excluded <tspan class="type">TINYINT(1)</tspan></text>
+    <text x="14" y="254" class="col">   created_at, updated_at <tspan class="type">TIMESTAMP</tspan></text>
+  </g>
+
+  <!-- 11. response_answers (x=1330, y=475, w=290, h=225) -->
+  <g transform="translate(1330, 475)">
+    <rect width="290" height="225" class="tbl" />
+    <rect width="290" height="32" rx="6" class="hdr" />
+    <text x="14" y="21" class="hdr-text">response_answers</text>
+    <text x="14" y="54" class="col"><tspan class="pk">PK</tspan> id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="74" class="col"><tspan class="fk">FK</tspan> response_id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="94" class="col"><tspan class="fk">FK</tspan> question_id <tspan class="type">BIGINT UNSIGNED</tspan></text>
+    <text x="14" y="114" class="col"><tspan class="fk">FK</tspan> question_option_id <tspan class="type">BIGINT NULL</tspan></text>
+    <text x="14" y="134" class="col">   question_text_snapshot <tspan class="type">VARCHAR(500)</tspan></text>
+    <text x="14" y="154" class="col">   option_text_snapshot <tspan class="type">VARCHAR(128)</tspan></text>
+    <text x="14" y="174" class="col">   scale_value <tspan class="type">TINYINT NULL</tspan></text>
+    <text x="14" y="194" class="col">   text_value <tspan class="type">VARCHAR(500) NULL</tspan></text>
+    <text x="14" y="214" class="col">   created_at <tspan class="type">TIMESTAMP NULL</tspan></text>
+  </g>
+
+  <!-- Relationships -->
+  <!-- categories.id -> polls.category_id (RESTRICT) -->
+  <path d="M 360 405 L 415 405 L 415 225 L 470 225" class="edge edge-restrict" marker-end="url(#arrow-restrict)" />
+  <text x="366" y="395" class="edge-label" fill="#b91c1c">RESTRICT</text>
+
+  <!-- users.id -> polls.created_by (SET NULL) -->
+  <path d="M 360 155 L 415 155 L 415 245 L 470 245" class="edge edge-setnull" marker-end="url(#arrow-setnull)" />
+  <text x="368" y="146" class="edge-label" fill="#0369a1">SET NULL</text>
+
+  <!-- users.id -> api_tokens.user_id (CASCADE) -->
+  <path d="M 40 165 L 18 165 L 18 625 L 40 625" class="edge" marker-end="url(#arrow)" />
+  <text x="6" y="545" class="edge-label" transform="rotate(-90 6 545)">CASCADE</text>
+
+  <!-- users.id -> audit_logs.user_id (SET NULL) -->
+  <path d="M 40 180 L 10 180 L 10 865 L 40 865" class="edge edge-setnull" marker-end="url(#arrow-setnull)" />
+
+  <!-- polls.id -> questions.poll_id (CASCADE) -->
+  <path d="M 820 205 L 875 205 L 875 165 L 930 165" class="edge" marker-end="url(#arrow)" />
+  <text x="832" y="196" class="edge-label">CASCADE</text>
+
+  <!-- questions.id -> question_options.question_id (CASCADE) -->
+  <path d="M 1270 155 L 1300 155 L 1300 205 L 1330 205" class="edge" marker-end="url(#arrow)" />
+  <text x="1272" y="145" class="edge-label">CASCADE</text>
+
+  <!-- polls.id -> short_link_codes.poll_id (CASCADE) -->
+  <path d="M 620 395 L 620 485" class="edge" marker-end="url(#arrow)" />
+  <text x="628" y="445" class="edge-label">CASCADE</text>
+
+  <!-- polls.id -> short_links.poll_id (CASCADE) -->
+  <path d="M 470 365 L 435 365 L 435 770 L 470 770" class="edge" marker-end="url(#arrow)" />
+  <text x="440" y="670" class="edge-label" transform="rotate(-90 440 670)">CASCADE</text>
+
+  <!-- short_link_codes.code -> short_links.code (RESTRICT) -->
+  <path d="M 645 625 L 645 700" class="edge edge-restrict" marker-end="url(#arrow-restrict)" />
+  <text x="653" y="667" class="edge-label" fill="#b91c1c">RESTRICT</text>
+
+  <!-- polls.id -> responses.poll_id (CASCADE) -->
+  <path d="M 820 320 L 875 320 L 875 545 L 930 545" class="edge" marker-end="url(#arrow)" />
+  <text x="832" y="430" class="edge-label">CASCADE</text>
+
+  <!-- short_links.id -> responses.short_link_id (SET NULL) -->
+  <path d="M 820 755 L 875 755 L 875 565 L 930 565" class="edge edge-setnull" marker-end="url(#arrow-setnull)" />
+  <text x="826" y="746" class="edge-label" fill="#0369a1">SET NULL</text>
+
+  <!-- responses.id -> response_answers.response_id (CASCADE) -->
+  <path d="M 1270 545 L 1330 545" class="edge" marker-end="url(#arrow)" />
+  <text x="1274" y="536" class="edge-label">CASCADE</text>
+
+  <!-- questions.id -> response_answers.question_id (CASCADE) -->
+  <path d="M 1270 250 L 1300 250 L 1300 565 L 1330 565" class="edge" marker-end="url(#arrow)" />
+
+  <!-- question_options.id -> response_answers.question_option_id (SET NULL) -->
+  <path d="M 1475 280 L 1475 475" class="edge edge-setnull" marker-end="url(#arrow-setnull)" />
+  <text x="1483" y="385" class="edge-label" fill="#0369a1">SET NULL</text>
+
+  <!-- Footer Note -->
+  <rect x="470" y="985" width="1150" height="145" rx="6" fill="#ffffff" stroke="#cbd5e1" />
+  <text x="490" y="1014" class="hdr-text" style="fill:#0f172a;">Ключевые инварианты схемы (Вариант №9)</text>
+  <text x="490" y="1040" class="subtitle">1. short_link_codes хранит все выданные 7-символьные коды [A-Z] (включая удалённые с deleted_at) — коллизии и повторное использование исключены.</text>
+  <text x="490" y="1064" class="subtitle">2. response_answers сохраняет question_text_snapshot и option_text_snapshot, поэтому редактирование или удаление варианта не искажает историю.</text>
+  <text x="490" y="1088" class="subtitle">3. responses.short_link_id имеет ON DELETE SET NULL + поля short_link_code/name — жёсткое удаление ссылки не удаляет собранные ответы.</text>
+  <text x="490" y="1112" class="subtitle">4. Все поля даты/времени хранятся в БД в UTC; отображение и фильтрация в интерфейсе выполняются в Asia/Aqtau (+05:00).</text>
+</svg>

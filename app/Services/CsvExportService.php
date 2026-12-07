@@ -52,7 +52,7 @@ class CsvExportService
                 $header[] = "Ответ {$question->position}";
             }
 
-            fputcsv($handle, $header, ';');
+            fputcsv($handle, $header, ';', '"', '\\');
 
             $lastId = 0;
 
@@ -154,7 +154,7 @@ class CsvExportService
                         $csvRow[] = implode(' | ', $parts);
                     }
 
-                    fputcsv($handle, $csvRow, ';');
+                    fputcsv($handle, $csvRow, ';', '"', '\\');
                 }
 
                 unset($rows, $answersRaw, $answersGrouped);
